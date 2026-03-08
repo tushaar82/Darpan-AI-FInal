@@ -220,3 +220,402 @@ export interface HelpContent {
   faqs?: { question: string; answer: string }[];
   relatedLinks?: { title: string; url: string }[];
 }
+
+// ============================================================================
+// EXTENDED TYPES FOR COMPREHENSIVE NAAC A+++ SaaS
+// ============================================================================
+
+export type InstitutionType = 'university' | 'autonomous' | 'affiliated_ug' | 'affiliated_pg' | 'technical';
+export type AccreditationFramework = 'legacy_seven_criteria' | 'binary_ten_attributes';
+export type GradeTier = 'A++' | 'A+' | 'A' | 'B++' | 'B+' | 'B' | 'C' | 'D';
+
+// Binary Accreditation System - 10 Attributes
+export interface BinaryAttribute {
+  id: number;
+  name: string;
+  part: 'A' | 'B' | 'C';
+  weightage: number;
+  keyIndicators: BinaryKeyIndicator[];
+}
+
+export interface BinaryKeyIndicator {
+  id: string;
+  name: string;
+  attributeId: number;
+  metrics: BinaryMetric[];
+}
+
+export interface BinaryMetric {
+  id: string;
+  name: string;
+  description: string;
+  type: 'quantitative' | 'qualitative';
+  maxScore: number;
+  keyIndicatorId: string;
+  evidenceRequired: string[];
+  verificationMethod?: 'third_party' | 'self_certified' | 'portal_verified';
+}
+
+// Enhanced Institution Profile
+export interface EnhancedInstitution extends Institution {
+  framework: AccreditationFramework;
+  subtype: InstitutionType;
+  naac_grade_current?: GradeTier;
+  cgpa_current?: number;
+  accreditation_valid_until?: string;
+  cycle_stage: 'preparation' | 'iiqa_submitted' | 'ssr_preparation' | 'dvv_response' | 'peer_visit' | 'awaiting_result';
+  total_students: number;
+  total_faculty: number;
+  total_programs: number;
+  has_nba_accreditation: boolean;
+  research_intensive: boolean;
+}
+
+// CGPA Prediction & Scenario Modeling
+export interface ScenarioModel {
+  id: string;
+  name: string;
+  description: string;
+  changes: CriterionChange[];
+  projectedCGPA: number;
+  projectedGrade: GradeTier;
+  confidenceLevel: number;
+  implementationCost?: number;
+  timeline?: string;
+}
+
+export interface CriterionChange {
+  criterionId: number;
+  currentScore: number;
+  projectedScore: number;
+  improvement: number;
+  interventions: string[];
+}
+
+// Student Outcome Tracking
+export interface StudentOutcome {
+  id: string;
+  studentId: string;
+  studentName: string;
+  program: string;
+  batch: string;
+  outcomeType: 'placement' | 'higher_education' | 'entrepreneurship' | 'competitive_exam';
+  status: 'verified' | 'pending_verification' | 'rejected';
+  details: PlacementDetails | HigherEducationDetails | EntrepreneurshipDetails | CompetitiveExamDetails;
+  documents: VerificationDocument[];
+  verifiedAt?: string;
+  verifiedBy?: string;
+  createdAt: string;
+}
+
+export interface PlacementDetails {
+  companyName: string;
+  jobRole: string;
+  packageLPA: number;
+  offerLetterUrl: string;
+  joiningDate?: string;
+  verificationMethod: 'employer_portal' | 'offer_letter' | 'direct_contact';
+}
+
+export interface HigherEducationDetails {
+  institutionName: string;
+  programName: string;
+  country: string;
+  admissionLetterUrl: string;
+  verificationMethod: 'university_confirmation' | 'admission_letter';
+}
+
+export interface EntrepreneurshipDetails {
+  startupName: string;
+  registrationNumber: string;
+  mcaRegistrationUrl: string;
+  sector: string;
+  verificationMethod: 'mca_portal' | 'registration_certificate';
+}
+
+export interface CompetitiveExamDetails {
+  examName: string;
+  examType: 'GATE' | 'NET' | 'CAT' | 'GRE' | 'GMAT' | 'UPSC' | 'Other';
+  rollNumber: string;
+  qualified: boolean;
+  rank?: number;
+  score?: number;
+  scorecardUrl: string;
+  verificationMethod: 'exam_authority' | 'scorecard';
+}
+
+export interface VerificationDocument {
+  id: string;
+  type: string;
+  url: string;
+  verified: boolean;
+}
+
+// Research Management
+export interface ResearchProject {
+  id: string;
+  title: string;
+  principalInvestigator: string;
+  coInvestigators: string[];
+  fundingAgency: string;
+  grantAmount: number;
+  duration: { start: string; end: string };
+  status: 'ongoing' | 'completed' | 'submitted';
+  outcomes: string[];
+  publications: string[];
+  utilizationCertificate?: string;
+}
+
+export interface Publication {
+  id: string;
+  title: string;
+  authors: string[];
+  journalName: string;
+  publicationType: 'journal' | 'conference' | 'book' | 'book_chapter';
+  indexing: ('scopus' | 'wos' | 'ugc_care' | 'ieee' | 'springer' | 'elsevier')[];
+  impactFactor?: number;
+  citations: number;
+  publicationDate: string;
+  doi?: string;
+  url?: string;
+  verified: boolean;
+}
+
+export interface Patent {
+  id: string;
+  title: string;
+  inventors: string[];
+  patentNumber?: string;
+  applicationNumber: string;
+  filingDate: string;
+  grantDate?: string;
+  status: 'applied' | 'published' | 'granted' | 'commercialized';
+  type: 'invention' | 'design' | 'utility';
+  country: string;
+  commercialized?: boolean;
+  revenueGenerated?: number;
+}
+
+// Infrastructure Asset Management
+export interface InfrastructureAsset {
+  id: string;
+  assetType: 'classroom' | 'laboratory' | 'library' | 'computing' | 'sports' | 'hostel' | 'other';
+  name: string;
+  location: string;
+  specifications: Record<string, any>;
+  purchaseDate: string;
+  cost: number;
+  condition: 'excellent' | 'good' | 'fair' | 'poor';
+  utilizationHours?: number;
+  maintenanceSchedule: MaintenanceRecord[];
+  photos: string[];
+  documents: string[];
+}
+
+export interface MaintenanceRecord {
+  id: string;
+  date: string;
+  type: 'preventive' | 'corrective' | 'upgrade';
+  description: string;
+  cost: number;
+  vendor?: string;
+}
+
+// Feedback & Survey Management
+export interface FeedbackSurvey {
+  id: string;
+  title: string;
+  type: 'student' | 'faculty' | 'alumni' | 'employer' | 'parent';
+  criterionMapping: number[];
+  questions: SurveyQuestion[];
+  responseCount: number;
+  targetResponseCount: number;
+  startDate: string;
+  endDate: string;
+  status: 'draft' | 'active' | 'closed';
+  anonymous: boolean;
+}
+
+export interface SurveyQuestion {
+  id: string;
+  text: string;
+  type: 'rating' | 'single_choice' | 'multiple_choice' | 'text';
+  options?: string[];
+  scaleMax?: number;
+  required: boolean;
+  naacReference?: string;
+}
+
+export interface FeedbackResponse {
+  id: string;
+  surveyId: string;
+  respondentId?: string;
+  responses: Record<string, number | string | string[]>;
+  submittedAt: string;
+}
+
+// Workflow & Automation
+export interface WorkflowTemplate {
+  id: string;
+  name: string;
+  trigger: 'event' | 'schedule' | 'manual';
+  triggerConfig: Record<string, any>;
+  steps: WorkflowStep[];
+  assignedRoles: UserRole[];
+}
+
+export interface WorkflowStep {
+  id: string;
+  order: number;
+  type: 'task' | 'approval' | 'notification' | 'document_upload' | 'data_entry';
+  title: string;
+  description: string;
+  assignedTo?: string;
+  dueDays: number;
+  dependencies: string[];
+}
+
+export interface WorkflowInstance {
+  id: string;
+  templateId: string;
+  status: 'pending' | 'in_progress' | 'completed' | 'cancelled';
+  currentStep: number;
+  startedAt: string;
+  completedAt?: string;
+  steps: WorkflowStepInstance[];
+}
+
+export interface WorkflowStepInstance {
+  stepId: string;
+  status: 'pending' | 'in_progress' | 'completed' | 'skipped';
+  assignedTo?: string;
+  startedAt?: string;
+  completedAt?: string;
+  notes?: string;
+}
+
+// IQAC Management
+export interface IQACMeeting {
+  id: string;
+  meetingNumber: number;
+  date: string;
+  venue: string;
+  agenda: string[];
+  attendees: string[];
+  minutes: string;
+  actionItems: ActionItem[];
+  documents: string[];
+  nextMeetingDate?: string;
+}
+
+export interface ActionItem {
+  id: string;
+  description: string;
+  assignedTo: string;
+  deadline: string;
+  status: 'pending' | 'in_progress' | 'completed';
+  priority: 'low' | 'medium' | 'high';
+}
+
+// Audit Trail
+export interface AuditLog {
+  id: string;
+  userId: string;
+  userName: string;
+  userRole: UserRole;
+  action: string;
+  entityType: string;
+  entityId: string;
+  changes: Record<string, { old: any; new: any }>;
+  ipAddress: string;
+  userAgent: string;
+  timestamp: string;
+}
+
+// National Portal Integration
+export interface PortalSyncStatus {
+  portal: 'aishe' | 'nirf' | 'apaar' | 'abc';
+  lastSyncAt: string;
+  syncStatus: 'synced' | 'pending' | 'failed' | 'conflict';
+  discrepancies: PortalDiscrepancy[];
+  autoSyncEnabled: boolean;
+}
+
+export interface PortalDiscrepancy {
+  field: string;
+  localValue: any;
+  portalValue: any;
+  severity: 'info' | 'warning' | 'critical';
+  resolution?: string;
+}
+
+// Faculty Management
+export interface FacultyProfile {
+  id: string;
+  userId: string;
+  employeeCode: string;
+  department: string;
+  designation: string;
+  joiningDate: string;
+  qualifications: Qualification[];
+  specializations: string[];
+  experienceYears: number;
+  industryExperience: boolean;
+  certifications: Certification[];
+  publications: string[];
+  researchProjects: string[];
+  patents: string[];
+  fdpParticipation: FDPEntry[];
+  awards: Award[];
+  teachingLoad: TeachingLoad;
+  appraisals: AppraisalRecord[];
+}
+
+export interface Qualification {
+  degree: string;
+  field: string;
+  institution: string;
+  year: number;
+  mode: 'full_time' | 'part_time';
+  certificateUrl?: string;
+}
+
+export interface Certification {
+  name: string;
+  issuingBody: string;
+  validFrom: string;
+  validUntil?: string;
+  credentialUrl?: string;
+}
+
+export interface FDPEntry {
+  programName: string;
+  organizer: string;
+  duration: number;
+  date: string;
+  type: 'FDP' | 'MDP' | 'Workshop' | 'Conference';
+  certificateUrl?: string;
+}
+
+export interface Award {
+  title: string;
+  organization: string;
+  year: number;
+  level: 'international' | 'national' | 'state' | 'institutional';
+}
+
+export interface TeachingLoad {
+  currentSemester: string;
+  courses: string[];
+  hoursPerWeek: number;
+  studentsHandled: number;
+}
+
+export interface AppraisalRecord {
+  year: string;
+  selfScore: number;
+  committeeScore: number;
+  finalScore: number;
+  grade: string;
+  remarks?: string;
+}

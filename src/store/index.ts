@@ -178,6 +178,37 @@ export const useUIStore = create<UIState>((set) => ({
   setTheme: (theme) => set({ theme }),
 }));
 
+// Onboarding State
+interface OnboardingState {
+  hasSeenWelcome: boolean;
+  currentStep: number;
+  completedSteps: string[];
+  setHasSeenWelcome: (seen: boolean) => void;
+  setCurrentStep: (step: number) => void;
+  markStepComplete: (step: string) => void;
+  resetOnboarding: () => void;
+}
+
+export const useOnboardingStore = create<OnboardingState>()(
+  persist(
+    (set) => ({
+      hasSeenWelcome: false,
+      currentStep: 0,
+      completedSteps: [],
+      setHasSeenWelcome: (seen) => set({ hasSeenWelcome: seen }),
+      setCurrentStep: (step) => set({ currentStep: step }),
+      markStepComplete: (step) => set((state) => ({
+        completedSteps: [...new Set([...state.completedSteps, step])]
+      })),
+      resetOnboarding: () => set({ hasSeenWelcome: false, currentStep: 0, completedSteps: [] }),
+    }),
+    { name: 'onboarding-storage' }
+  )
+);
+
+// Re-export useRBAC hook for convenience
+export { useRBAC } from '@/components/onboarding/RBACGuard';
+
 // Role-based permission helper
 export const hasPermission = (userRole: UserRole, action: string): boolean => {
   const permissions: Record<UserRole, string[]> = {

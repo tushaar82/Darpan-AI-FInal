@@ -9,9 +9,17 @@ import { useAuthStore, useDashboardStore, useTaskStore, useDocumentStore, useIns
 import { demoApi, helpContent } from '@/api/demoApi';
 import { HelpDrawer } from '@/components/help/HelpDrawer';
 import { 
+  WelcomeModal, 
+  GettingStartedCard, 
+  ImplementationRoadmap,
+  QuickActionGuide,
+  RoleBasedStats,
+  DeadlineIndicator 
+} from '@/components/onboarding';
+import { 
   FileText, 
   FolderOpen, 
-  AlertTriangle, 
+  AlertTriangle,
   Calendar,
   CheckCircle2,
   Clock,
@@ -20,8 +28,11 @@ import {
   Target,
   Zap,
   Users,
-  BookOpen
+  BookOpen,
+  Sparkles,
+  TrendingUp
 } from 'lucide-react';
+import { RoleBadge } from '@/components/onboarding/RBACGuard';
 
 export function DashboardPage() {
   const navigate = useNavigate();
@@ -40,6 +51,7 @@ export function DashboardPage() {
   const { tasks } = useTaskStore();
   const { evidenceGaps, setEvidenceGaps } = useDocumentStore();
   const [isLoading, setIsLoading] = useState(true);
+  const [showRoadmap, setShowRoadmap] = useState(false);
 
   useEffect(() => {
     const loadDashboardData = async () => {
@@ -83,16 +95,34 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
+      <WelcomeModal />
+
       {/* Page Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Dashboard</h1>
+          <div className="flex items-center gap-3">
+            <h1 className="text-3xl font-bold">Dashboard</h1>
+            {user && <RoleBadge role={user.role} />}
+          </div>
           <p className="text-muted-foreground">
-            Welcome back, {user?.name}
+            Welcome back, {user?.name}. Here's what you need to do today.
           </p>
         </div>
-        <HelpDrawer content={helpContent.dashboard} />
+        <div className="flex items-center gap-2">
+          <Button 
+            variant="outline" 
+            onClick={() => setShowRoadmap(!showRoadmap)}
+            className="gap-2"
+          >
+            <Target className="h-4 w-4" />
+            {showRoadmap ? 'Hide Roadmap' : 'View Roadmap'}
+          </Button>
+          <HelpDrawer content={helpContent.dashboard} />
+        </div>
       </div>
+
+      {/* Role-Based Stats */}
+      <RoleBasedStats />
 
       {/* CGPA Overview Cards */}
       <div className="grid md:grid-cols-4 gap-4">
@@ -156,10 +186,32 @@ export function DashboardPage() {
         </Card>
       </div>
 
+      {/* Implementation Roadmap (Collapsible) */}
+      {showRoadmap && (
+        <ImplementationRoadmap />
+      )}
+
       {/* Main Content Grid */}
       <div className="grid lg:grid-cols-3 gap-6">
-        {/* Left Column - Criterion Progress */}
+        {/* Left Column */}
         <div className="lg:col-span-2 space-y-6">
+          {/* Getting Started Guide */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Sparkles className="h-5 w-5 text-amber-500" />
+                Getting Started
+              </CardTitle>
+              <CardDescription>
+                Follow these steps to complete your NAAC accreditation
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <GettingStartedCard />
+            </CardContent>
+          </Card>
+
+          {/* Criterion Progress */}
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
@@ -227,92 +279,54 @@ export function DashboardPage() {
           </Card>
         </div>
 
-        {/* Right Column - Quick Actions & Tasks */}
+        {/* Right Column - Quick Actions, Tasks & Deadlines */}
         <div className="space-y-6">
-          {/* Quick Actions */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Quick Actions</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              <Button 
-                variant="outline" 
-                className="w-full justify-start" 
-                onClick={() => navigate('/documents')}
-              >
-                <FolderOpen className="mr-2 h-4 w-4" />
-                Upload Documents
-                {evidenceGaps > 0 && (
-                  <Badge variant="destructive" className="ml-auto">{evidenceGaps}</Badge>
-                )}
-              </Button>
-              <Button 
-                variant="outline" 
-                className="w-full justify-start" 
-                onClick={() => navigate('/aqar')}
-              >
-                <Calendar className="mr-2 h-4 w-4" />
-                Generate AQAR
-              </Button>
-              <Button 
-                variant="outline" 
-                className="w-full justify-start" 
-                onClick={() => navigate('/ssr')}
-              >
-                <BookOpen className="mr-2 h-4 w-4" />
-                AI Review SSR
-              </Button>
-              <Button 
-                variant="outline" 
-                className="w-full justify-start" 
-                onClick={() => navigate('/dvv')}
-              >
-                <AlertTriangle className="mr-2 h-4 w-4" />
-                DVV Prep
-              </Button>
-            </CardContent>
-          </Card>
+          {/* Deadline Indicator */}
+          <DeadlineIndicator />
 
-          {/* My Tasks */}
+          {/* Quick Actions */}
+          <QuickActionGuide />
+
+          {/* Pending Tasks */}
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle>My Tasks</CardTitle>
+              <CardTitle className="flex items-center gap-2">
+                <Clock className="h-5 w-5" />
+                Pending Tasks
+              </CardTitle>
               <Button variant="ghost" size="sm" onClick={() => navigate('/tasks')}>
                 View All
               </Button>
             </CardHeader>
             <CardContent>
-              <ScrollArea className="h-[300px]">
+              <ScrollArea className="h-[250px]">
                 <div className="space-y-3">
                   {pendingTasks.length === 0 ? (
                     <div className="text-center py-8 text-muted-foreground">
                       <CheckCircle2 className="h-8 w-8 mx-auto mb-2 text-green-500" />
-                      <p>No pending tasks</p>
+                      <p>All caught up! No pending tasks.</p>
                     </div>
                   ) : (
                     pendingTasks.map((task) => (
                       <div 
                         key={task.id} 
-                        className="p-3 border rounded-lg hover:bg-accent cursor-pointer transition-colors"
+                        className="p-3 border rounded-lg hover:bg-muted/50 cursor-pointer transition-colors"
                         onClick={() => navigate('/tasks')}
                       >
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1">
-                            <p className="font-medium text-sm">{task.title}</p>
-                            <p className="text-xs text-muted-foreground mt-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex-1 min-w-0">
+                            <p className="font-medium text-sm truncate">{task.title}</p>
+                            <p className="text-xs text-muted-foreground line-clamp-2">
                               {task.description}
                             </p>
                           </div>
-                          <Badge 
-                            variant={task.priority === 'high' ? 'destructive' : 'secondary'}
-                            className="text-xs"
-                          >
-                            {task.priority}
-                          </Badge>
+                          {task.priority === 'high' && (
+                            <Badge variant="destructive" className="text-[10px]">High</Badge>
+                          )}
                         </div>
                         <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
                           <Clock className="h-3 w-3" />
-                          <span>Due: {new Date(task.due_date).toLocaleDateString()}</span>
+                          <span>Due {new Date(task.due_date).toLocaleDateString()}</span>
                         </div>
                       </div>
                     ))
@@ -322,34 +336,32 @@ export function DashboardPage() {
             </CardContent>
           </Card>
 
-          {/* Team Activity */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Users className="h-5 w-5" />
-                Team Activity
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                <div className="flex items-center gap-3 text-sm">
-                  <div className="w-2 h-2 rounded-full bg-green-500" />
-                  <span className="flex-1">Dr. Amit Patel uploaded documents</span>
-                  <span className="text-xs text-muted-foreground">2h ago</span>
+          {/* Evidence Gaps Alert */}
+          {evidenceGaps > 0 && (
+            <Card className="border-red-200 bg-red-50/50">
+              <CardContent className="p-4">
+                <div className="flex items-start gap-3">
+                  <AlertTriangle className="h-5 w-5 text-red-500 flex-shrink-0 mt-0.5" />
+                  <div className="flex-1">
+                    <p className="font-medium text-red-700">Evidence Gaps Detected</p>
+                    <p className="text-sm text-red-600 mt-1">
+                      {evidenceGaps} metrics are missing supporting documents. 
+                      This may affect your SSR submission.
+                    </p>
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="mt-3 border-red-300 hover:bg-red-100"
+                      onClick={() => navigate('/documents')}
+                    >
+                      <FolderOpen className="h-4 w-4 mr-2" />
+                      View Missing Documents
+                    </Button>
+                  </div>
                 </div>
-                <div className="flex items-center gap-3 text-sm">
-                  <div className="w-2 h-2 rounded-full bg-blue-500" />
-                  <span className="flex-1">Criterion 3 narrative approved</span>
-                  <span className="text-xs text-muted-foreground">5h ago</span>
-                </div>
-                <div className="flex items-center gap-3 text-sm">
-                  <div className="w-2 h-2 rounded-full bg-amber-500" />
-                  <span className="flex-1">New task assigned to you</span>
-                  <span className="text-xs text-muted-foreground">1d ago</span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          )}
         </div>
       </div>
     </div>
